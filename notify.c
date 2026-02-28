@@ -321,3 +321,41 @@ notify_paste_buffer(const char *pbname, int deleted)
 		    pbname);
 	}
 }
+
+void
+notify_key_table(struct client *c, const char *old, const char *new)
+{
+	struct cmd_find_state	 fs;
+	struct notify_entry	*ne;
+	struct cmdq_item	*item;
+
+	item = cmdq_running(NULL);
+	if (item != NULL && (cmdq_get_flags(item) & CMDQ_STATE_NOHOOKS))
+		return;
+
+	cmd_find_from_client(&fs, c, 0);
+
+	ne = xcalloc(1, sizeof *ne);
+	ne->name = xstrdup("key-table-changed");
+
+	ne->client = c;
+	ne->session = NULL;
+	ne->window = NULL;
+	ne->pane = -1;
+	ne->pbname = NULL;
+
+	ne->formats = format_create(NULL, NULL, 0, FORMAT_NOJOBS);
+	format_add(ne->formats, "hook", "%s", "key-table-changed");
+	format_add(ne->formats, "hook_client", "%s", c->name);
+	format_add(ne->formats, "old_key_table", "%s", old);
+	format_add(ne->formats, "key_table", "%s", new);
+	format_log_debug(ne->formats, __func__);
+
+	c->references++;
+
+	cmd_find_copy_state(&ne->fs, &fs);
+	if (ne->fs.s != NULL)
+		session_add_ref(ne->fs.s, __func__);
+
+	cmdq_append(NULL, cmdq_get_callback(notify_callback, ne));
+}

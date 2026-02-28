@@ -252,14 +252,21 @@ server_client_check_nested(struct client *c)
 void
 server_client_set_key_table(struct client *c, const char *name)
 {
+	const char	*old;
+
 	if (name == NULL)
 		name = server_client_get_key_table(c);
+
+	old = c->keytable->name;
 
 	key_bindings_unref_table(c->keytable);
 	c->keytable = key_bindings_get_table(name, 1);
 	c->keytable->references++;
 	if (gettimeofday(&c->keytable->activity_time, NULL) != 0)
 		fatal("gettimeofday failed");
+
+	if (strcmp(old, c->keytable->name) != 0)
+		notify_key_table(c, old, c->keytable->name);
 }
 
 static uint64_t

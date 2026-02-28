@@ -1601,6 +1601,7 @@ const struct options_table_entry options_table[] = {
 	OPTIONS_TABLE_HOOK("client-light-theme", ""),
 	OPTIONS_TABLE_HOOK("client-dark-theme", ""),
 	OPTIONS_TABLE_HOOK("command-error", ""),
+	OPTIONS_TABLE_HOOK("key-table-changed", ""),
 	OPTIONS_TABLE_PANE_HOOK("pane-died", ""),
 	OPTIONS_TABLE_PANE_HOOK("pane-exited", ""),
 	OPTIONS_TABLE_PANE_HOOK("pane-focus-in", ""),
